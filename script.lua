@@ -1,28 +1,22 @@
 --[[
-    APL AUTO FARM HUB - encrypted payload (build 13)
-    Decrypt: XOR + hex -> loadstring. Skeleton = build 4 verbatim.
+    APL AUTO FARM HUB - encrypted payload (build 14)
+    HEX-only decode (XOR dibuang: operator ~ ditolak parser Delta).
 ]]
-local KEY = "APL-DELTA-2026-X"
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@6a5a4d9b194761343c79269a52a505fed682fd4f/p"
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
+local NP = 5
+
 local HEX = game:HttpGet(BASE .. "1.lua")
-for i = 2, 5 do
+for i = 2, NP do
     HEX = HEX .. game:HttpGet(BASE .. tostring(i) .. ".lua")
 end
+HEX = HEX:gsub("%s", "")
 
 local function _unhex(h)
     return (h:gsub("%x%x", function(c) return string.char(tonumber(c, 16)) end))
 end
 
-local function _xor(data, key)
-    local out, kl = table.create(#data), #key
-    for i = 1, #data do
-        out[i] = string.char(data:byte(i) ~ key:byte((i - 1) % kl + 1))
-    end
-    return table.concat(out)
-end
-
-local okD, src = pcall(function() return _xor(_unhex(HEX), KEY) end)
-if not okD then error("[APL] decrypt gagal: " .. tostring(src)) end
+local okD, src = pcall(function() return _unhex(HEX) end)
+if not okD then error("[APL] decode gagal: " .. tostring(src)) end
 
 local fn, err = loadstring(src)
 if not fn then error("[APL] loadstring gagal: " .. tostring(err)) end
