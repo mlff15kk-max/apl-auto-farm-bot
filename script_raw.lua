@@ -277,8 +277,9 @@ local function clickText(keywords)
 end
 
 -- ================= GUI BUILD =================
-local okHui, HUI = pcall(function() return gethui and gethui() end)
-if not (okHui and HUI) then HUI = game:GetService("CoreGui") end
+-- Delta: gethui() bisa balik container yg nggak ke-render (GUI senyap).
+-- CoreGui terbukti render di semua executor -> pakai langsung.
+local HUI = game:GetService("CoreGui")
 
 local ACCENT   = Color3.fromRGB(88, 101, 242)   -- blurple
 local BG       = Color3.fromRGB(22, 22, 27)
