@@ -4,7 +4,7 @@
     Decrypt: XOR + hex -> loadstring.
 ]]
 local KEY = "APL-DELTA-2026-X"
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@50c330712590911b11fd888ad43e4df6db363a63/p"
 local NP = 5
 
 local HEX = game:HttpGet(BASE .. "1.lua")
