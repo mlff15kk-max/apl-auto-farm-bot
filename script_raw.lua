@@ -242,7 +242,7 @@ local function tapInstance(inst)
     -- 3) Fire signal langsung
     pcall(function() inst.MouseButton1Click:Fire() end)
     pcall(function() inst.Activated:Fire() end)
-    if okk then stats.taps += 1 end
+    if okk then stats.taps = stats.taps + 1 end
     return okk
 end
 
@@ -423,7 +423,7 @@ new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.Layou
 new("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 8) }, Content)
 
 local order = 0
-local function nextOrder() order += 1 return order end
+local function nextOrder() order = order + 1 return order end
 
 local function addSection(text)
     new("TextLabel", {
@@ -477,8 +477,8 @@ local function addToggle(label, key, descText)
     local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 3 }, row)
     hit.MouseButton1Click:Connect(function()
         S[key] = not S[key]
-        paint() save()
-        if S.Notify then toastRef and toastRef(label, S[key] and "AKTIF" or "MATI") end
+        paint(); save()
+        if S.Notify and toastRef then toastRef(label, S[key] and "AKTIF" or "MATI") end
     end)
     paint()
     return row
@@ -539,7 +539,7 @@ new("UIListLayout", {
 local toastN = 0
 function toastRef(title, text)
     if not S or not S.Notify then return end
-    toastN += 1
+    toastN = toastN + 1
     local holder = new("Frame", {
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         BackgroundTransparency = 1, LayoutOrder = -toastN, ZIndex = 10,
@@ -615,7 +615,7 @@ addButton("🎁 Claim Sekarang", function()
     call("Claim", "offline")
     call("Claim", "bonus")
     call("Claim", "group")
-    stats.claims += 1
+    stats.claims = stats.claims + 1
     lastAction = "Claim manual"
     toastRef("Claim", ok(r) and "Remote OK" or "UI fallback...")
     if not ok(r) then clickText({ "CLAIM ALL", "CLAIM", "COLLECT" }) end
@@ -623,15 +623,15 @@ end)
 addButton("🎲 Summon Sekarang (x10)", function()
     if S.BannerId ~= "" then
         local r = call("Roll", S.SummonBatch, S.BannerId, nil, nil, nil)
-        stats.summons += 1
+        stats.summons = stats.summons + 1
         toastRef("Summon", ok(r) and "Remote OK" or "Remote gagal — cek BannerId")
     else
         clickText({ "SUMMON" }) task.wait(0.8)
         clickText({ "LIMITED" }) task.wait(0.6)
-        clickText({ "X10", "x10" }) or clickText({ "SUMMON", "PULL" })
+        if not clickText({ "X10", "x10" }) then clickText({ "SUMMON", "PULL" }) end
         task.wait(0.8) clickText({ "CONFIRM", "OK", "YES" })
         task.wait(0.6) clickText({ "CLOSE", "BACK" })
-        stats.summons += 1
+        stats.summons = stats.summons + 1
         toastRef("Summon", "UI fallback dijalankan")
     end
 end, Color3.fromRGB(120, 90, 220))
@@ -664,7 +664,7 @@ task.spawn(function()
         if S.RetryWipe then
             local did = clickText({ "RETRY", "TRY AGAIN", "BACK TO WAVE", "DEFEAT", "YOU DIED", "REVIVE" })
             if did then
-                stats.restarts += 1
+                stats.restarts = stats.restarts + 1
                 lastAction = "Restart wipe"
             end
         end
@@ -682,12 +682,12 @@ task.spawn(function()
             call("Claim", "bonus")
             call("Claim", "group")
             if ok(r) or ok(d) then
-                stats.claims += 1
+                stats.claims = stats.claims + 1
                 lastAction = "Claim (remote)"
             else
                 local did = clickText({ "CLAIM ALL", "CLAIM", "COLLECT", "FREE", "DAILY" })
                 if did then
-                    stats.claims += 1
+                    stats.claims = stats.claims + 1
                     lastAction = "Claim (UI)"
                 end
             end
@@ -703,7 +703,7 @@ task.spawn(function()
             if S.BannerId ~= "" then
                 local r = call("Roll", S.SummonBatch, S.BannerId, nil, nil, nil)
                 if ok(r) then
-                    stats.summons += 1
+                    stats.summons = stats.summons + 1
                     lastAction = "Summon (remote)"
                     if S.Notify then toastRef("Summon", "Roll x" .. tostring(S.SummonBatch) .. " OK") end
                 end
@@ -712,12 +712,12 @@ task.spawn(function()
                     task.wait(0.8)
                     clickText({ "LIMITED" })
                     task.wait(0.6)
-                    clickText({ "X10", "x10" }) or clickText({ "SUMMON", "PULL" })
+                    if not clickText({ "X10", "x10" }) then clickText({ "SUMMON", "PULL" }) end
                     task.wait(0.8)
                     clickText({ "CONFIRM", "OK", "YES" })
                     task.wait(0.6)
                     clickText({ "CLOSE", "BACK" })
-                    stats.summons += 1
+                    stats.summons = stats.summons + 1
                     lastAction = "Summon (UI)"
                 end
             end
