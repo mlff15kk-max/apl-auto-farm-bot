@@ -49,8 +49,7 @@ if not okR then
         l.TextWrapped = true
         l.TextXAlignment = Enum.TextXAlignment.Left
         l.TextYAlignment = Enum.TextYAlignment.Top
-        l.Text = "[APL ERROR - screenshot ini]
-" .. tostring(runErr)
+        l.Text = "[APL ERROR - screenshot ini]\n" .. tostring(runErr)
         l.Parent = f
     end)
 end
