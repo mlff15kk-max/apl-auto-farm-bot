@@ -84,18 +84,19 @@ if not src then
 	return
 end
 
--- deteksi build dari marker di loader
+-- deteksi build: marker dulu, fallback ukuran file
 local build = string.match(src, "build (%d+)")
+local n = #src
 if build then
-	if build == "3" then
-		log("build", "3 = FIX CoreGui (benar)")
-	else
-		log("build", build .. " = LAMA (gethui bug, panel invisible)")
-	end
+	log("build", build .. (build == "3" and " = FIX CoreGui (benar)" or " = LAMA"))
+elseif n == 47354 then
+	log("build", "fix CoreGui (pra-marker) - AMAN")
+elseif n == 47611 then
+	log("build", "LAMA (gethui bug, panel invisible)")
 else
-	log("build", "tidak ketemu marker")
+	log("build", "tak dikenal (n=" .. n .. ")")
 end
-log("ukuran", #src .. " (build3=47359)")
+log("ukuran", n)
 log("awal", (string.gsub(string.sub(src, 1, 24), "%c", "")))
 
 local fn, cerr = loadstring(src)
