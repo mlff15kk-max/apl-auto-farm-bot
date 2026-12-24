@@ -310,7 +310,7 @@ end
 
 local Gui = new("ScreenGui", {
     Name = "APL_Hub", ResetOnSpawn = false,
-    ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 99999,
 }, HUI)
 
 -- ---------- Window ----------
