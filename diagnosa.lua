@@ -1,5 +1,5 @@
 -- APL DIAGNOSA v2 - semua metode fetch + deteksi versi file
-local URL = "https://raw.githubusercontent.com/mlff15kk-max/apl-auto-farm-bot/main/script.lua"
+local URL = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@7b55a63df2f93f0c8b4bf8b22e56e2cd8046b87d/script.lua"
 
 local report = {}
 local function log(k, v) table.insert(report, k .. ": " .. tostring(v)) end
