@@ -1,5 +1,5 @@
 -- APL DIAGNOSA v3 - deteksi build + verifikasi panel APL_Hub
-local URL = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@d02c6e9dc9521b1d03e44d9b84ff07f3ae28e7a2/script.lua"
+local URL = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@5ef02254c5d5ca87c5bb15be0443b60f99ba340d/script.lua"
 
 local report = {}
 local function log(k, v) table.insert(report, k .. ": " .. tostring(v)) end
