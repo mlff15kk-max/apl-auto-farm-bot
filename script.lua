@@ -1,49 +1,22 @@
 --[[
-    APL AUTO FARM HUB - encrypted payload (build 10)
-    HttpGet Delta kepotong ~24KB -> payload dipecah per part (p1..p4), digabung di sini.
-    Decrypt: XOR + base85 -> loadstring. Edit KEY/A85/BASE = rusak.
+    APL AUTO FARM HUB - encrypted payload (build 12)
+    Skeleton = build 4 (proven compile di Delta). HEX dipecah per part (p1..p5).
+    Decrypt: XOR + hex -> loadstring.
 ]]
 local KEY = "APL-DELTA-2026-X"
-local A85 = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw"
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@68e546c4d18bdaca33688974a90a47b452ddf859/p"
-local NPART = 4
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
+local NP = 5
 
-local B85 = ""
-for i = 1, NPART do
-    local ok, part = pcall(function() return game:HttpGet(BASE .. tostring(i) .. ".lua") end)
-    if ok and type(part) == "string" then
-        B85 = B85 .. part:gsub("%s", "")
-    else
-        warn("[APL] part " .. tostring(i) .. " fetch GAGAL: " .. tostring(part))
-    end
+local HEX = game:HttpGet(BASE .. "1.lua")
+for i = 2, NP do
+    HEX = HEX .. game:HttpGet(BASE .. tostring(i) .. ".lua")
 end
-warn("[APL] parts ok | b85=" .. #B85 .. " char")
+HEX = HEX:gsub("%s", "")
 
-local M = {}
-for i = 1, #A85 do M[A85:sub(i, i)] = i - 1 end
-
-local function _dec85(s)
-    local out, i = {}, 1
-    while i <= #s do
-        local nc = #s - i + 1
-        if nc > 4 then nc = 4 end
-        local n = 0
-        for j = 0, nc - 1 do
-            n = n * 85 + (M[s:sub(i + j, i + j)] or 0)
-        end
-        local nb = 1
-        if nc == 4 then nb = 3 elseif nc == 3 then nb = 2 end
-        local b = table.create(nb)
-        for k = nb, 1, -1 do
-            b[k] = n % 256
-            n = (n - n % 256) / 256
-        end
-        for k = 1, nb do
-            out[#out + 1] = string.char(b[k])
-        end
-        i = i + nc
-    end
-    return table.concat(out)
+local function _unhex(h)
+    return (h:gsub("%x%x", function(c)
+        return string.char(tonumber(c, 16))
+    end))
 end
 
 local function _xor(data, key)
@@ -54,7 +27,9 @@ local function _xor(data, key)
     return table.concat(out)
 end
 
-local okD, src = pcall(function() return _xor(_dec85(B85), KEY) end)
+local okD, src = pcall(function()
+    return _xor(_unhex(HEX), KEY)
+end)
 if not okD then
     warn("[APL] decrypt error: " .. tostring(src))
     return
