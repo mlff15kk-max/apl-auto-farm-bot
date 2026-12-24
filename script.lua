@@ -1,5 +1,5 @@
 --[[
-    APL AUTO FARM HUB - encrypted payload (v2)
+    APL AUTO FARM HUB - encrypted payload (build 3)
     Decrypt: XOR + hex -> loadstring. Edit KEY/HEX = rusak.
 ]]
 local KEY = "APL-DELTA-2026-X"
