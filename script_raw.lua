@@ -309,9 +309,21 @@ local function conn(sig, f)
 end
 
 local Gui = new("ScreenGui", {
-    Name = "APL_Hub", ResetOnSpawn = false,
+    Name = "APL_Hub", ResetOnSpawn = false, IgnoreGuiInset = true,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 99999,
 }, HUI)
+
+-- Self-healing: kalau container lepas (game/anti-cheat nyabut), kabur ke PlayerGui
+Gui.AncestryChanged:Connect(function(_, parent)
+    if not parent then
+        task.spawn(function()
+            task.wait(0.5)
+            if Gui.Parent then return end
+            local pg = LP and LP:FindFirstChildOfClass("PlayerGui")
+            if pg then pcall(function() Gui.Parent = pg end) end
+        end)
+    end
+end)
 
 -- ---------- Window ----------
 local Win = new("Frame", {
@@ -425,6 +437,36 @@ Win.DescendantAdded:Connect(function(d)
         Win.Visible = true
     end
 end)
+
+-- ---------- Render probes (build 7): 4 kotak warna di 4 pojok ----------
+-- P1: CoreGui sederhana | P2: CoreGui + clone style hub (pill+clip+sibling)
+-- P3: PlayerGui sederhana | P4: PlayerGui + clone style hub
+local function probe(tagName, parent, col, pos, cloneStyle)
+    local sgProps = { Name = tagName, ResetOnSpawn = false, DisplayOrder = 99998, IgnoreGuiInset = true }
+    if cloneStyle then sgProps.ZIndexBehavior = Enum.ZIndexBehavior.Sibling end
+    local sg = new("ScreenGui", sgProps, parent)
+    local fProps = {
+        Size = UDim2.fromOffset(170, 54), Position = pos,
+        BackgroundColor3 = col, BorderSizePixel = 0, Active = true,
+    }
+    if cloneStyle then fProps.ClipsDescendants = true end
+    local f = new("Frame", fProps, sg)
+    if cloneStyle then corner(f, "pill") stroke(f, Color3.fromRGB(255, 255, 255), 0.2) end
+    new("TextLabel", {
+        Text = tagName, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1,
+        TextColor3 = Color3.new(0, 0, 0), TextSize = 13,
+        Font = Enum.Font.GothamBold, ZIndex = 2,
+    }, f)
+    return sg
+end
+
+local pgProbe = LP and LP:FindFirstChildOfClass("PlayerGui")
+probe("P1_CORE", HUI, Color3.fromRGB(0, 220, 90), UDim2.new(0, 10, 0, 80), false)
+probe("P2_CORE_CLONE", HUI, Color3.fromRGB(255, 205, 0), UDim2.new(1, -180, 0, 80), true)
+if pgProbe then
+    probe("P3_PLAYER", pgProbe, Color3.fromRGB(70, 150, 255), UDim2.new(0, 10, 1, -130), false)
+    probe("P4_PLAYER_CLONE", pgProbe, Color3.fromRGB(255, 85, 165), UDim2.new(1, -180, 1, -130), true)
+end
 
 -- ---------- Content ----------
 local Content = new("ScrollingFrame", {
