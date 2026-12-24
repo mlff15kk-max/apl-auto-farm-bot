@@ -1,20 +1,23 @@
--- APL DIAGNOSA v2 - semua metode fetch + deteksi versi file
-local URL = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@7b55a63df2f93f0c8b4bf8b22e56e2cd8046b87d/script.lua"
+-- APL DIAGNOSA v3 - deteksi build + verifikasi panel APL_Hub
+local URL = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@d02c6e9dc9521b1d03e44d9b84ff07f3ae28e7a2/script.lua"
 
 local report = {}
 local function log(k, v) table.insert(report, k .. ": " .. tostring(v)) end
 
 local function popup()
 	local ok = pcall(function()
+		local cg = game:GetService("CoreGui")
+		local old = cg:FindFirstChild("APL_DIAG")
+		if old then old:Destroy() end
 		local sg = Instance.new("ScreenGui")
 		sg.Name = "APL_DIAG"
 		sg.ResetOnSpawn = false
 		sg.DisplayOrder = 99999
 		sg.IgnoreGuiInset = true
-		sg.Parent = game:GetService("CoreGui")
+		sg.Parent = cg
 		local f = Instance.new("Frame")
-		f.Size = UDim2.fromOffset(340, 260)
-		f.Position = UDim2.new(0.5, -170, 0.5, -130)
+		f.Size = UDim2.fromOffset(340, 300)
+		f.Position = UDim2.new(0.5, -170, 0.5, -150)
 		f.BackgroundColor3 = Color3.fromRGB(18, 18, 26)
 		f.BorderSizePixel = 0
 		f.Active = true
@@ -25,7 +28,7 @@ local function popup()
 		t.Size = UDim2.new(1, -16, 1, -16)
 		t.Position = UDim2.fromOffset(8, 8)
 		t.BackgroundTransparency = 1
-		t.Text = "[APL DIAGNOSA v2]\n\n" .. table.concat(report, "\n")
+		t.Text = "[APL DIAGNOSA v3]\n" .. table.concat(report, "\n")
 		t.TextColor3 = Color3.fromRGB(140, 255, 170)
 		t.TextSize = 12
 		t.TextWrapped = true
@@ -33,10 +36,30 @@ local function popup()
 		t.TextYAlignment = Enum.TextYAlignment.Top
 		t.Parent = f
 	end)
-	if not ok then warn("[DIAG2]\n" .. table.concat(report, "\n")) end
+	if not ok then warn("[DIAG3]\n" .. table.concat(report, "\n")) end
 end
 
--- coba semua metode fetch, berhenti yang pertama berhasil
+-- cek apakah ScreenGui APL_Hub beneran ada di tree
+local function cekPanel()
+	local found = nil
+	local function scan(parent, depth)
+		if found or depth > 3 then return end
+		local okc, kids = pcall(function() return parent:GetChildren() end)
+		if not okc then return end
+		for _, c in ipairs(kids) do
+			if c.Name == "APL_Hub" then found = c return end
+			scan(c, depth + 1)
+		end
+	end
+	pcall(function() scan(game:GetService("CoreGui"), 0) end)
+	pcall(function()
+		local lp = game:GetService("Players").LocalPlayer
+		local pg = lp and lp:FindFirstChild("PlayerGui")
+		if pg then scan(pg, 0) end
+	end)
+	return found
+end
+
 local src = nil
 local function try(name, f)
 	if src then return end
@@ -47,39 +70,52 @@ local function try(name, f)
 	elseif ok then
 		log("fetch " .. name, "balasan aneh: " .. type(res))
 	else
-		log("fetch " .. name, "error: " .. tostring(res):sub(1, 80))
+		log("fetch " .. name, "error: " .. tostring(res):sub(1, 60))
 	end
 end
 
 try("colon", function() return game:HttpGet(URL) end)
 try("cachebust", function() return game:HttpGet(URL .. "?x=" .. tostring(os.time())) end)
-try("dotcall", function() return game.HttpGet(game, URL) end)
 
 if not src then
-	log("HASIL", "SEMUA FETCH GAGAL - masalah HTTP di executor")
+	log("HASIL", "SEMUA FETCH GAGAL")
 	log("SOLUSI", "paste script langsung ke editor Delta")
 	popup()
 	return
 end
 
--- deteksi versi: file fixed punya escape \n literal
-local fixed = string.find(src, 'ini]\\n"', 1, true) ~= nil
-log("versi file", fixed and "FIXED (baru)" or "LAMA/RUSAK (cache)")
-log("30 char awal", string.sub(src, 1, 30))
+-- deteksi build dari marker di loader
+local build = string.match(src, "build (%d+)")
+if build then
+	if build == "3" then
+		log("build", "3 = FIX CoreGui (benar)")
+	else
+		log("build", build .. " = LAMA (gethui bug, panel invisible)")
+	end
+else
+	log("build", "tidak ketemu marker")
+end
+log("ukuran", #src .. " (build3=47359)")
+log("awal", (string.gsub(string.sub(src, 1, 24), "%c", "")))
 
 local fn, cerr = loadstring(src)
 if not fn then
-	log("compile", "GAGAL: " .. tostring(cerr):sub(1, 120))
+	log("compile", "GAGAL: " .. tostring(cerr):sub(1, 100))
 	popup()
 	return
 end
-log("compile", "OK")
-popup()
 
 local okRun, runErr = pcall(fn)
-if okRun then
-	report[#report] = "run: SELESAI - tutup popup ini, cek panel APL Hub!"
+log("run", okRun and "SELESAI" or ("ERROR: " .. tostring(runErr):sub(1, 100)))
+
+local hub = cekPanel()
+if hub then
+	local en = "?"
+	pcall(function() en = tostring(hub.Enabled) end)
+	log("panel APL_Hub", "ADA | parent=" .. hub.Parent.Name .. " | Enabled=" .. en)
+	log("KESIMPULAN", "GUI kebuat! Kalau nggak keliatan, tutup popup ini")
 else
-	report[#report] = "run ERROR: " .. tostring(runErr):sub(1, 120)
+	log("panel APL_Hub", "TIDAK ADA di CoreGui/PlayerGui")
+	log("KESIMPULAN", "payload gak bikin GUI atau error di tengah jalan")
 end
 popup()
