@@ -5,7 +5,7 @@
 ]]
 local KEY = "APL-DELTA-2026-X"
 local A85 = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvw"
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@599462489a8028debf2f3195556afc9fdc2e19f6/p"
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
 local NPART = 4
 
 local B85 = ""
