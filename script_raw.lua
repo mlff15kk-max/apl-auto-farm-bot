@@ -321,6 +321,12 @@ local Win = new("Frame", {
 }, Gui)
 corner(Win, 12) stroke(Win)
 
+-- Big invisible drag zone (render paling bawah, tombol & konten di atasnya)
+local dragZone = new("Frame", {
+    Size = UDim2.new(1, 0, 1, -50), BackgroundTransparency = 1,
+    ZIndex = 1, Active = true,
+}, Win)
+
 -- Title bar
 local Top = new("Frame", { Size = UDim2.new(1, 0, 0, 42), BackgroundTransparency = 1, ZIndex = 2 }, Win)
 new("TextLabel", {
@@ -330,23 +336,24 @@ new("TextLabel", {
     TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3,
 }, Top)
 
--- Window buttons: minimize (–) & hide (×)
+-- Window buttons: minimize (–) & hide (×) — pojok kanan atas, target besar (40px)
 local minimized = false
 local FULL_SIZE = UDim2.fromOffset(340, 460)
 
 local btnMin = new("TextButton", {
-    Text = "–", Font = Enum.Font.GothamBold, TextSize = 18, TextColor3 = MUTED,
-    BackgroundColor3 = CARD, Size = UDim2.fromOffset(26, 26),
-    Position = UDim2.new(1, -62, 0, 8), AutoButtonColor = false, ZIndex = 3,
+    Text = "–", Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = MUTED,
+    BackgroundColor3 = CARD, Size = UDim2.fromOffset(40, 40),
+    Position = UDim2.new(1, -104, 0, 6), AutoButtonColor = false, ZIndex = 3,
 }, Top)
 corner(btnMin, "pill")
 
 local btnHide = new("TextButton", {
-    Text = "×", Font = Enum.Font.GothamBold, TextSize = 16, TextColor3 = MUTED,
-    BackgroundColor3 = CARD, Size = UDim2.fromOffset(26, 26),
-    Position = UDim2.new(1, -32, 0, 8), AutoButtonColor = false, ZIndex = 3,
+    Text = "×", Font = Enum.Font.GothamBold, TextSize = 22, TextColor3 = TEXT,
+    BackgroundColor3 = CARD, Size = UDim2.fromOffset(40, 40),
+    Position = UDim2.new(1, -48, 0, 6), AutoButtonColor = false, ZIndex = 3,
 }, Top)
 corner(btnHide, "pill")
+stroke(btnHide, Color3.fromRGB(255, 90, 90), 0.35)
 
 btnMin.MouseButton1Click:Connect(function()
     minimized = not minimized
@@ -354,10 +361,10 @@ btnMin.MouseButton1Click:Connect(function()
 end)
 btnHide.MouseButton1Click:Connect(function() Win.Visible = false end)
 
--- Drag (mouse + touch)
+-- Drag (mouse + touch) via drag zone besar
 do
     local dragging, dragStart, startPos
-    conn(Top.InputBegan, function(i)
+    conn(dragZone.InputBegan, function(i)
         if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
             dragging, dragStart, startPos = true, i.Position, Win.Position
         end
@@ -380,7 +387,7 @@ if UIS.TouchEnabled and not UIS.KeyboardEnabled then
     local Tog = new("TextButton", {
         Text = "≡", Font = Enum.Font.GothamBold, TextSize = 24, TextColor3 = TEXT,
         BackgroundColor3 = CARD, Size = UDim2.fromOffset(46, 46),
-        Position = UDim2.new(0, 12, 0.5, -23), AutoButtonColor = false, ZIndex = 4,
+        Position = UDim2.new(0, 12, 1, -58), AutoButtonColor = false, ZIndex = 99,
     }, Gui)
     corner(Tog, "pill") stroke(Tog, ACCENT, 0.4)
     do
@@ -410,6 +417,13 @@ end
 -- ---------- Keyboard toggle (PC): RightShift ----------
 conn(UIS.InputBegan, function(i)
     if i.KeyCode == Enum.KeyCode.RightShift then Win.Visible = not Win.Visible end
+end)
+
+-- Anti-hilang: kalau ada yang destroy Win, bangun ulang lewat ≡
+Win.DescendantAdded:Connect(function(d)
+    if d.Name == "Win_Killed" then
+        Win.Visible = true
+    end
 end)
 
 -- ---------- Content ----------
