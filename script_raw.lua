@@ -308,10 +308,42 @@ local function conn(sig, f)
     return c
 end
 
+-- Bersihkan instance build lama biar nggak numpuk
+for _, nm in ipairs({ "APL_Hub", "P1_CORE", "P2_CORE_CLONE", "P3_PLAYER", "P4_PLAYER_CLONE" }) do
+    pcall(function()
+        local o1 = HUI:FindFirstChild(nm)
+        if o1 then o1:Destroy() end
+        local pgc = LP and LP:FindFirstChildOfClass("PlayerGui")
+        if pgc then
+            local o2 = pgc:FindFirstChild(nm)
+            if o2 then o2:Destroy() end
+        end
+    end)
+end
+
+-- Hub pindah ke PlayerGui (CoreGui cuma jadi rumah probe pembanding)
+local PG = LP and LP:FindFirstChildOfClass("PlayerGui")
+if not PG then
+    PG = Instance.new("PlayerGui")
+    PG.Parent = LP
+end
+local GUI_HOME = PG or HUI
+
 local Gui = new("ScreenGui", {
     Name = "APL_Hub", ResetOnSpawn = false, IgnoreGuiInset = true,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 99999,
-}, HUI)
+}, GUI_HOME)
+
+-- Watchdog: tiap 3 detik pastikan hub masih punya container
+task.spawn(function()
+    while H.alive do
+        task.wait(3)
+        if not Gui.Parent then
+            pcall(function() Gui.Parent = GUI_HOME end)
+            pcall(print, "[APL] watchdog: hub re-parented")
+        end
+    end
+end)
 
 -- Self-healing: kalau container lepas (game/anti-cheat nyabut), kabur ke PlayerGui
 Gui.AncestryChanged:Connect(function(_, parent)
