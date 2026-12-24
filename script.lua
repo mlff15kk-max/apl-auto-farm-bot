@@ -3,7 +3,7 @@
     Decrypt: XOR + hex -> loadstring. Skeleton = build 4 verbatim.
 ]]
 local KEY = "APL-DELTA-2026-X"
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@6a5a4d9b194761343c79269a52a505fed682fd4f/p"
 local HEX = game:HttpGet(BASE .. "1.lua")
 for i = 2, 5 do
     HEX = HEX .. game:HttpGet(BASE .. tostring(i) .. ".lua")
