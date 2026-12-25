@@ -2,7 +2,7 @@
     APL AUTO FARM HUB - encrypted payload (build 14)
     HEX-only decode (XOR dibuang: operator ~ ditolak parser Delta).
 ]]
-local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@__SHA_PARTS__/p"
+local BASE = "https://cdn.jsdelivr.net/gh/mlff15kk-max/apl-auto-farm-bot@e198e68674c7ec863958053504e1b5061d8af7fe/p"
 local NP = 7
 
 local HEX = game:HttpGet(BASE .. "1.lua")
